@@ -49,6 +49,11 @@ namespace LegoMosaicCreator
             btnLoadProject.Click += btnLoadProject_Click;
             cmbLanguage.SelectedIndexChanged += CmbLanguage_SelectedIndexChanged;
             cmbLanguage.SelectedIndex = 0; // Default Italiano
+
+            // Drag & Drop
+            this.AllowDrop = true;
+            this.DragEnter += Form1_DragEnter;
+            this.DragDrop += Form1_DragDrop;
         }
 
         private void InitializeOptionsUI()
@@ -136,6 +141,7 @@ namespace LegoMosaicCreator
         {
             this.Text = LegoMosaicCreator.LocalizationManager.GetString("AppTitle");
             btnLoadImage.Text = LegoMosaicCreator.LocalizationManager.GetString("LoadImage");
+            toolTip1.SetToolTip(btnLoadImage, LegoMosaicCreator.LocalizationManager.GetString("DragDropTooltip"));
             btnGenerateMosaic.Text = LegoMosaicCreator.LocalizationManager.GetString("GenerateMosaic");
             btnSaveMosaic.Text = LegoMosaicCreator.LocalizationManager.GetString("SaveMosaic");
             btnSaveInstructions.Text = LegoMosaicCreator.LocalizationManager.GetString("SaveInstructions");
@@ -168,6 +174,7 @@ namespace LegoMosaicCreator
                 listViewLegend.Columns[0].Text = LegoMosaicCreator.LocalizationManager.GetString("LegendColor");
                 listViewLegend.Columns[1].Text = LegoMosaicCreator.LocalizationManager.GetString("LegendQty");
             }
+            pictureBoxOriginal.Invalidate(); // Ridisegna per aggiornare il testo del suggerimento
         }
 
         private void InitializeLegoColors()
@@ -215,16 +222,47 @@ namespace LegoMosaicCreator
             {
                 if (openFileDialog.ShowDialog() == DialogResult.OK)
                 {
-                    try
-                    {
-                        originalImage = new Bitmap(openFileDialog.FileName);
-                        pictureBoxOriginal.Image = originalImage;
-                        lblOriginalSize.Text = $"Dimensioni: {originalImage.Width}x{originalImage.Height}";
-                        selectionRectInImageCoords = new Rectangle();
-                        pictureBoxOriginal.Invalidate();
-                        btnGenerateMosaic.Enabled = true;
-                    }
-                    catch (Exception ex) { MessageBox.Show(string.Format(LegoMosaicCreator.LocalizationManager.GetString("MsgErrorLoadImage"), ex.Message), "Errore"); }
+                    LoadImageFromFile(openFileDialog.FileName);
+                }
+            }
+        }
+
+        private void LoadImageFromFile(string filePath)
+        {
+            try
+            {
+                originalImage = new Bitmap(filePath);
+                pictureBoxOriginal.Image = originalImage;
+                lblOriginalSize.Text = $"Dimensioni: {originalImage.Width}x{originalImage.Height}";
+                selectionRectInImageCoords = new Rectangle();
+                pictureBoxOriginal.Invalidate();
+                btnGenerateMosaic.Enabled = true;
+            }
+            catch (Exception ex) { MessageBox.Show(string.Format(LegoMosaicCreator.LocalizationManager.GetString("MsgErrorLoadImage"), ex.Message), "Errore"); }
+        }
+
+        private void Form1_DragEnter(object sender, DragEventArgs e)
+        {
+            if (e.Data.GetDataPresent(DataFormats.FileDrop))
+            {
+                string[] files = (string[])e.Data.GetData(DataFormats.FileDrop);
+                if (files != null && files.Length > 0)
+                {
+                    string ext = Path.GetExtension(files[0]).ToLower();
+                    if (ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".bmp") e.Effect = DragDropEffects.Copy;
+                    else e.Effect = DragDropEffects.None;
+                }
+            }
+        }
+
+        private void Form1_DragDrop(object sender, DragEventArgs e)
+        {
+            if (e.Data.GetDataPresent(DataFormats.FileDrop))
+            {
+                string[] files = (string[])e.Data.GetData(DataFormats.FileDrop);
+                if (files != null && files.Length > 0)
+                {
+                    LoadImageFromFile(files[0]);
                 }
             }
         }
@@ -440,7 +478,20 @@ namespace LegoMosaicCreator
 
         private void PictureBoxOriginal_Paint(object sender, PaintEventArgs e)
         {
-            if (originalImage == null || selectionRectInImageCoords.IsEmpty) return;
+            if (originalImage == null)
+            {
+                // Disegna il suggerimento per il Drag & Drop
+                string hintText = LegoMosaicCreator.LocalizationManager.GetString("DragDropHint");
+                using (var font = new Font("Segoe UI", 14, FontStyle.Regular))
+                using (var brush = new SolidBrush(Color.Gray))
+                using (var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                {
+                    e.Graphics.DrawString(hintText, font, brush, pictureBoxOriginal.ClientRectangle, format);
+                }
+                return;
+            }
+
+            if (selectionRectInImageCoords.IsEmpty) return;
             Rectangle selectionInControlCoords = RectangleToControl(selectionRectInImageCoords);
             if (selectionInControlCoords.Width < 2 || selectionInControlCoords.Height < 2) return;
             using (var pen = new Pen(Color.Cyan, 2) { DashStyle = DashStyle.Dash })

@@ -1,6 +1,8 @@
 {
   "AppTitle": "Lego Mosaic Creator",
   "LoadImage": "Load Image",
+  "DragDropTooltip": "You can also drag and drop an image directly into the window",
+  "DragDropHint": "Drag an image here or use the Load button",
   "GenerateMosaic": "Generate Mosaic",
   "SaveMosaic": "Save Mosaic",
   "SaveInstructions": "Save Instructions (txt)",
