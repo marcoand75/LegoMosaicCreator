@@ -247,13 +247,13 @@ namespace LegoMosaicCreator
             return scaled;
         }
 
-        public static void SaveInstructions(Bitmap mosaic, List<LegoColor> legoColors, string filePath)
+        public static void SaveInstructions(Bitmap mosaic, List<LegoColor> legoColors, string filePath, Func<string, string> loc)
         {
             using (var writer = new StreamWriter(filePath))
             {
-                writer.WriteLine("ISTRUZIONI PER MOSAICO LEGO");
+                writer.WriteLine(loc("Export_Title"));
                 writer.WriteLine("============================");
-                writer.WriteLine($"\nDimensioni: {mosaic.Width}x{mosaic.Height} mattoncini\n");
+                writer.WriteLine($"\n" + string.Format(loc("Export_Dimensions"), mosaic.Width, mosaic.Height) + "\n");
                 
                 var colorCount = new Dictionary<Color, int>();
                 for (int y = 0; y < mosaic.Height; y++)
@@ -270,7 +270,7 @@ namespace LegoMosaicCreator
                 var colorCharMap = new Dictionary<Color, char>();
                 char currentChar = 'A';
                 
-                writer.WriteLine("LEGENDA COLORI E CONTEGGIO MATTONCINI:");
+                writer.WriteLine(loc("Export_LegendTitle"));
                 writer.WriteLine("---------------------------------------");
                 foreach (var legoColor in legoColors)
                 {
@@ -278,12 +278,12 @@ namespace LegoMosaicCreator
                     {
                         colorMap[legoColor.Color] = legoColor.Name;
                         colorCharMap[legoColor.Color] = currentChar;
-                        writer.WriteLine($"{currentChar}: {legoColor.Name} - {colorCount[legoColor.Color]} mattoncini");
+                        writer.WriteLine($"{currentChar}: {legoColor.Name} - {colorCount[legoColor.Color]}");
                         currentChar++;
                     }
                 }
 
-                writer.WriteLine("\nPIANO DI COSTRUZIONE:");
+                writer.WriteLine("\n" + loc("Export_BuildPlanTitle"));
                 writer.WriteLine("--------------------");
 
                 for (int y = 0; y < mosaic.Height; y++)
@@ -296,17 +296,17 @@ namespace LegoMosaicCreator
                     writer.WriteLine();
                 }
                 
-                writer.WriteLine($"\nTOTALE: {mosaic.Width * mosaic.Height} mattoncini");
+                writer.WriteLine($"\n" + string.Format(loc("Export_Total"), mosaic.Width * mosaic.Height));
             }
         }
 
-        public static void SaveInstructionsAsHtml(Bitmap mosaic, List<LegoColor> legoColors, string filePath, PieceType pieceType)
+        public static void SaveInstructionsAsHtml(Bitmap mosaic, List<LegoColor> legoColors, string filePath, PieceType pieceType, Func<string, string> loc)
         {
             var sb = new StringBuilder();
             string borderRadius = pieceType == PieceType.Round ? "50%" : "0%";
             
             // Header and CSS
-            sb.AppendLine("<!DOCTYPE html><html><head><title>Istruzioni Mosaico Lego</title><style>");
+            sb.AppendLine($"<!DOCTYPE html><html><head><title>{loc("Html_Title")}</title><style>");
             sb.AppendLine("body { font-family: 'Segoe UI', sans-serif; background-color: #2D2D30; color: #F1F1F1; margin: 20px; }");
             sb.AppendLine("h1, h2 { color: #00AEEF; border-bottom: 2px solid #555; padding-bottom: 5px; }");
             sb.AppendLine(".container { display: flex; flex-wrap: wrap; gap: 30px; }");
@@ -317,7 +317,7 @@ namespace LegoMosaicCreator
             sb.AppendLine(".legend th, .legend td { padding: 8px; text-align: left; border-bottom: 1px solid #555; }");
             sb.AppendLine(".color-swatch { width: 20px; height: 20px; display: inline-block; vertical-align: middle; border-radius: 50%; border: 1px solid #888; }");
             sb.AppendLine("</style></head><body>");
-            sb.AppendLine($"<h1>Istruzioni Mosaico: {mosaic.Width}x{mosaic.Height}</h1>");
+            sb.AppendLine($"<h1>{loc("Html_Title")}: {mosaic.Width}x{mosaic.Height}</h1>");
             
             var colorCount = new Dictionary<Color, int>();
             for (int y = 0; y < mosaic.Height; y++) {
@@ -332,8 +332,8 @@ namespace LegoMosaicCreator
             sb.AppendLine("<div class='container'>");
 
             // Legend/Parts List
-            sb.AppendLine("<div class='legend'><h2>Legenda e Conteggio Pezzi</h2><table>");
-            sb.AppendLine("<tr><th>Colore</th><th>Nome</th><th>Quantità</th></tr>");
+            sb.AppendLine($"<div class='legend'><h2>{loc("Html_LegendHeader")}</h2><table>");
+            sb.AppendLine($"<tr><th>{loc("Html_ColColor")}</th><th>{loc("Html_ColName")}</th><th>{loc("Html_ColQty")}</th></tr>");
             foreach (var legoColor in legoColors)
             {
                 if (colorCount.ContainsKey(legoColor.Color))
@@ -342,11 +342,11 @@ namespace LegoMosaicCreator
                     sb.AppendLine($"<tr><td><span class='color-swatch' style='background-color:{hexColor}'></span></td><td>{legoColor.Name}</td><td>{colorCount[legoColor.Color]}</td></tr>");
                 }
             }
-            sb.AppendLine($"<tr><td colspan='2'><b>TOTALE</b></td><td><b>{mosaic.Width * mosaic.Height}</b></td></tr>");
+            sb.AppendLine($"<tr><td colspan='2'><b>{loc("Html_Total")}</b></td><td><b>{mosaic.Width * mosaic.Height}</b></td></tr>");
             sb.AppendLine("</table></div>");
 
             // Build Plan
-            sb.AppendLine("<div class='plan'><h2>Piano di Costruzione</h2><table>");
+            sb.AppendLine($"<div class='plan'><h2>{loc("Export_BuildPlanTitle")}</h2><table>");
             for (int y = 0; y < mosaic.Height; y++)
             {
                 sb.AppendLine("<tr>");

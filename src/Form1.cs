@@ -45,6 +45,10 @@ namespace LegoMosaicCreator
             numericUpDownRows.ValueChanged += BoardSize_ValueChanged;
             
             btnSaveHtmlInstructions.Click += btnSaveHtmlInstructions_Click;
+            btnSaveProject.Click += btnSaveProject_Click;
+            btnLoadProject.Click += btnLoadProject_Click;
+            cmbLanguage.SelectedIndexChanged += CmbLanguage_SelectedIndexChanged;
+            cmbLanguage.SelectedIndex = 0; // Default Italiano
         }
 
         private void InitializeOptionsUI()
@@ -99,6 +103,7 @@ namespace LegoMosaicCreator
                     else if (c is NumericUpDown nud) { nud.BackColor = backColor; nud.ForeColor = foreColor; }
                     else if (c is ComboBox cmb) { cmb.BackColor = backColor; cmb.ForeColor = foreColor; }
                     else if (c is ListView lv) { lv.BackColor = backColor; lv.ForeColor = foreColor; }
+                    else if (c is ComboBox cbx) { cbx.BackColor = backColor; cbx.ForeColor = foreColor; }
                     
                     if (c.HasChildren) ApplyThemeRecursive(c);
                 }
@@ -117,6 +122,52 @@ namespace LegoMosaicCreator
             pictureBoxMosaic.BackColor = backColor;
             numericUpDownColumns.BackColor = backColor; numericUpDownColumns.ForeColor = foreColor;
             numericUpDownRows.BackColor = backColor; numericUpDownRows.ForeColor = foreColor;
+        }
+
+        private void CmbLanguage_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            string langFile = cmbLanguage.SelectedIndex == 0 ? "lang_it.json" : "lang_en.json";
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, langFile);
+            LegoMosaicCreator.LocalizationManager.LoadLanguage(path);
+            UpdateUIText();
+        }
+
+        private void UpdateUIText()
+        {
+            this.Text = LegoMosaicCreator.LocalizationManager.GetString("AppTitle");
+            btnLoadImage.Text = LegoMosaicCreator.LocalizationManager.GetString("LoadImage");
+            btnGenerateMosaic.Text = LegoMosaicCreator.LocalizationManager.GetString("GenerateMosaic");
+            btnSaveMosaic.Text = LegoMosaicCreator.LocalizationManager.GetString("SaveMosaic");
+            btnSaveInstructions.Text = LegoMosaicCreator.LocalizationManager.GetString("SaveInstructions");
+            btnSaveHtmlInstructions.Text = LegoMosaicCreator.LocalizationManager.GetString("SaveHtml");
+            
+            toolTip1.SetToolTip(btnSaveProject, LegoMosaicCreator.LocalizationManager.GetString("SaveProject"));
+            toolTip1.SetToolTip(btnLoadProject, LegoMosaicCreator.LocalizationManager.GetString("LoadProject"));
+
+            groupBox3.Text = LegoMosaicCreator.LocalizationManager.GetString("ConfigTitle");
+            grpDimensions.Text = LegoMosaicCreator.LocalizationManager.GetString("DimensionsTitle");
+            labelColumns.Text = LegoMosaicCreator.LocalizationManager.GetString("Columns");
+            labelRows.Text = LegoMosaicCreator.LocalizationManager.GetString("Rows");
+            
+            grpFilters.Text = LegoMosaicCreator.LocalizationManager.GetString("FiltersTitle");
+            lblContrast.Text = LegoMosaicCreator.LocalizationManager.GetString("Contrast");
+            lblSaturation.Text = LegoMosaicCreator.LocalizationManager.GetString("Saturation");
+            checkBoxDithering.Text = LegoMosaicCreator.LocalizationManager.GetString("UseDithering");
+            
+            grpView.Text = LegoMosaicCreator.LocalizationManager.GetString("ViewOptionsTitle");
+            labelPieceStyle.Text = LegoMosaicCreator.LocalizationManager.GetString("PieceShape");
+            labelBaseplateColor.Text = LegoMosaicCreator.LocalizationManager.GetString("BackgroundColor");
+            chkTransparentPieces.Text = LegoMosaicCreator.LocalizationManager.GetString("Transparency");
+            btnResetColors.Text = LegoMosaicCreator.LocalizationManager.GetString("ResetColors");
+            
+            labelOriginalTitle.Text = LegoMosaicCreator.LocalizationManager.GetString("OriginalImageTitle");
+            labelMosaicTitle.Text = LegoMosaicCreator.LocalizationManager.GetString("MosaicPreviewTitle");
+            
+            if(listViewLegend.Columns.Count > 1)
+            {
+                listViewLegend.Columns[0].Text = LegoMosaicCreator.LocalizationManager.GetString("LegendColor");
+                listViewLegend.Columns[1].Text = LegoMosaicCreator.LocalizationManager.GetString("LegendQty");
+            }
         }
 
         private void InitializeLegoColors()
@@ -173,14 +224,14 @@ namespace LegoMosaicCreator
                         pictureBoxOriginal.Invalidate();
                         btnGenerateMosaic.Enabled = true;
                     }
-                    catch (Exception ex) { MessageBox.Show($"Errore nel caricamento dell'immagine: {ex.Message}", "Errore"); }
+                    catch (Exception ex) { MessageBox.Show(string.Format(LegoMosaicCreator.LocalizationManager.GetString("MsgErrorLoadImage"), ex.Message), "Errore"); }
                 }
             }
         }
 
         private void btnGenerateMosaic_Click(object sender, EventArgs e)
         {
-            if (originalImage == null) { MessageBox.Show("Carica prima un'immagine.", "Attenzione"); return; }
+            if (originalImage == null) { MessageBox.Show(LegoMosaicCreator.LocalizationManager.GetString("MsgLoadImageFirst"), "Attenzione"); return; }
             Cursor = Cursors.WaitCursor;
             btnGenerateMosaic.Enabled = false;
             try
@@ -468,8 +519,8 @@ namespace LegoMosaicCreator
             {
                 if (sfd.ShowDialog() == DialogResult.OK)
                 {
-                    try { mosaicImage.Save(sfd.FileName); MessageBox.Show("Mosaico salvato!", "Successo"); }
-                    catch (Exception ex) { MessageBox.Show($"Errore nel salvataggio: {ex.Message}", "Errore"); }
+                    try { mosaicImage.Save(sfd.FileName); MessageBox.Show(LegoMosaicCreator.LocalizationManager.GetString("MsgMosaicSaved"), "Successo"); }
+                    catch (Exception ex) { MessageBox.Show(string.Format(LegoMosaicCreator.LocalizationManager.GetString("MsgErrorSave"), ex.Message), "Errore"); }
                 }
             }
         }
@@ -481,15 +532,15 @@ namespace LegoMosaicCreator
             {
                 if (sfd.ShowDialog() == DialogResult.OK)
                 {
-                    try { MosaicGenerator.SaveInstructions(rawMosaicImage, legoColors, sfd.FileName); MessageBox.Show("Istruzioni salvate!", "Successo"); }
-                    catch (Exception ex) { MessageBox.Show($"Errore nel salvataggio: {ex.Message}", "Errore"); }
+                    try { MosaicGenerator.SaveInstructions(rawMosaicImage, legoColors, sfd.FileName, LegoMosaicCreator.LocalizationManager.GetString); MessageBox.Show(LegoMosaicCreator.LocalizationManager.GetString("MsgInstructionsSaved"), "Successo"); }
+                    catch (Exception ex) { MessageBox.Show(string.Format(LegoMosaicCreator.LocalizationManager.GetString("MsgErrorSave"), ex.Message), "Errore"); }
                 }
             }
         }
 
         private void btnSaveHtmlInstructions_Click(object sender, EventArgs e)
         {
-            if (rawMosaicImage == null) { MessageBox.Show("Nessun mosaico da salvare.", "Attenzione"); return; }
+            if (rawMosaicImage == null) return;
             using (var sfd = new SaveFileDialog { Filter = "HTML File|*.html", Title = "Salva istruzioni HTML", FileName = "istruzioni_mosaico.html" })
             {
                 if (sfd.ShowDialog() == DialogResult.OK)
@@ -497,10 +548,94 @@ namespace LegoMosaicCreator
                     try
                     {
                         var pieceType = (PieceType)cmbPieceType.SelectedIndex;
-                        MosaicGenerator.SaveInstructionsAsHtml(rawMosaicImage, legoColors, sfd.FileName, pieceType);
-                        MessageBox.Show("Istruzioni HTML salvate!", "Successo");
+                        MosaicGenerator.SaveInstructionsAsHtml(rawMosaicImage, legoColors, sfd.FileName, pieceType, LegoMosaicCreator.LocalizationManager.GetString);
+                        MessageBox.Show(LegoMosaicCreator.LocalizationManager.GetString("MsgHtmlSaved"), "Successo");
                     }
-                    catch (Exception ex) { MessageBox.Show($"Errore nel salvataggio: {ex.Message}", "Errore"); }
+                    catch (Exception ex) { MessageBox.Show(string.Format(LegoMosaicCreator.LocalizationManager.GetString("MsgErrorSave"), ex.Message), "Errore"); }
+                }
+            }
+        }
+
+        private void btnSaveProject_Click(object sender, EventArgs e)
+        {
+            if (originalImage == null) return;
+            using (var sfd = new SaveFileDialog { Filter = "JSON Project|*.json", Title = "Salva Progetto", FileName = "progetto_lego.json" })
+            {
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    try
+                    {
+                        var state = new ProjectState
+                        {
+                            Columns = (int)numericUpDownColumns.Value,
+                            Rows = (int)numericUpDownRows.Value,
+                            Contrast = trackBarContrast.Value,
+                            Saturation = trackBarSaturation.Value,
+                            Dithering = checkBoxDithering.Checked,
+                            PieceTypeIndex = cmbPieceType.SelectedIndex,
+                            BaseplateColorArgb = currentBaseplateColor.ToArgb(),
+                            Transparent = chkTransparentPieces.Checked
+                        };
+
+                        using (MemoryStream ms = new MemoryStream())
+                        {
+                            originalImage.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+                            state.ImageBase64 = Convert.ToBase64String(ms.ToArray());
+                        }
+
+                        File.WriteAllText(sfd.FileName, SimpleJson.Serialize(state));
+                        MessageBox.Show(LegoMosaicCreator.LocalizationManager.GetString("MsgProjectSaved"), "Successo");
+                    }
+                    catch (Exception ex) { MessageBox.Show(string.Format(LegoMosaicCreator.LocalizationManager.GetString("MsgErrorSave"), ex.Message), "Errore"); }
+                }
+            }
+        }
+
+        private void btnLoadProject_Click(object sender, EventArgs e)
+        {
+            using (var ofd = new OpenFileDialog { Filter = "JSON Project|*.json", Title = "Carica Progetto" })
+            {
+                if (ofd.ShowDialog() == DialogResult.OK)
+                {
+                    try
+                    {
+                        string json = File.ReadAllText(ofd.FileName);
+                        var state = SimpleJson.Deserialize<ProjectState>(json);
+
+                        if (!string.IsNullOrEmpty(state.ImageBase64))
+                        {
+                            byte[] imageBytes = Convert.FromBase64String(state.ImageBase64);
+                            using (MemoryStream ms = new MemoryStream(imageBytes))
+                            {
+                                originalImage = new Bitmap(ms);
+                                pictureBoxOriginal.Image = originalImage;
+                                lblOriginalSize.Text = $"Dimensioni: {originalImage.Width}x{originalImage.Height}";
+                            }
+                        }
+
+                        numericUpDownColumns.Value = state.Columns;
+                        numericUpDownRows.Value = state.Rows;
+                        trackBarContrast.Value = state.Contrast;
+                        trackBarSaturation.Value = state.Saturation;
+                        checkBoxDithering.Checked = state.Dithering;
+                        cmbPieceType.SelectedIndex = state.PieceTypeIndex;
+                        currentBaseplateColor = Color.FromArgb(state.BaseplateColorArgb);
+                        btnBaseplateColor.BackColor = currentBaseplateColor;
+                        chkTransparentPieces.Checked = state.Transparent;
+
+                        // Aggiorna UI
+                        lblContrastValue.Text = $"{trackBarContrast.Value}%";
+                        lblSaturationValue.Text = $"{trackBarSaturation.Value}%";
+                        selectionRectInImageCoords = new Rectangle();
+                        pictureBoxOriginal.Invalidate();
+                        btnGenerateMosaic.Enabled = true;
+                        
+                        // Rigenera anteprima se possibile
+                        btnGenerateMosaic_Click(null, null);
+                        
+                        MessageBox.Show(LegoMosaicCreator.LocalizationManager.GetString("MsgProjectLoaded"), "Successo");
+                    }
+                    catch (Exception ex) { MessageBox.Show(string.Format(LegoMosaicCreator.LocalizationManager.GetString("MsgErrorLoad"), ex.Message), "Errore"); }
                 }
             }
         }

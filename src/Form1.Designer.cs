@@ -20,6 +20,9 @@ namespace LegoMosaicCreator
             this.components = new System.ComponentModel.Container();
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.panelTop = new System.Windows.Forms.Panel();
+            this.cmbLanguage = new System.Windows.Forms.ComboBox();
+            this.btnLoadProject = new System.Windows.Forms.Button();
+            this.btnSaveProject = new System.Windows.Forms.Button();
             this.btnSaveHtmlInstructions = new System.Windows.Forms.Button();
             this.btnSaveInstructions = new System.Windows.Forms.Button();
             this.btnSaveMosaic = new System.Windows.Forms.Button();
@@ -85,6 +88,9 @@ namespace LegoMosaicCreator
             // 
             // panelTop
             // 
+            this.panelTop.Controls.Add(this.cmbLanguage);
+            this.panelTop.Controls.Add(this.btnLoadProject);
+            this.panelTop.Controls.Add(this.btnSaveProject);
             this.panelTop.Controls.Add(this.btnSaveHtmlInstructions);
             this.panelTop.Controls.Add(this.btnSaveInstructions);
             this.panelTop.Controls.Add(this.btnSaveMosaic);
@@ -96,12 +102,43 @@ namespace LegoMosaicCreator
             this.panelTop.Size = new System.Drawing.Size(942, 58);
             this.panelTop.TabIndex = 0;
             // 
+            // cmbLanguage
+            // 
+            this.cmbLanguage.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.cmbLanguage.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbLanguage.FormattingEnabled = true;
+            this.cmbLanguage.Items.AddRange(new object[] {
+            "Italiano",
+            "English"});
+            this.cmbLanguage.Location = new System.Drawing.Point(809, 20);
+            this.cmbLanguage.Name = "cmbLanguage";
+            this.cmbLanguage.Size = new System.Drawing.Size(121, 21);
+            this.cmbLanguage.TabIndex = 7;
+            // 
+            // btnLoadProject
+            // 
+            this.btnLoadProject.Location = new System.Drawing.Point(773, 12);
+            this.btnLoadProject.Name = "btnLoadProject";
+            this.btnLoadProject.Size = new System.Drawing.Size(30, 34);
+            this.btnLoadProject.TabIndex = 6;
+            this.btnLoadProject.Text = "📂";
+            this.btnLoadProject.UseVisualStyleBackColor = true;
+            // 
+            // btnSaveProject
+            // 
+            this.btnSaveProject.Location = new System.Drawing.Point(737, 12);
+            this.btnSaveProject.Name = "btnSaveProject";
+            this.btnSaveProject.Size = new System.Drawing.Size(30, 34);
+            this.btnSaveProject.TabIndex = 5;
+            this.btnSaveProject.Text = "💾";
+            this.btnSaveProject.UseVisualStyleBackColor = true;
+            // 
             // btnSaveHtmlInstructions
             // 
             this.btnSaveHtmlInstructions.Enabled = false;
-            this.btnSaveHtmlInstructions.Location = new System.Drawing.Point(627, 12);
+            this.btnSaveHtmlInstructions.Location = new System.Drawing.Point(600, 12);
             this.btnSaveHtmlInstructions.Name = "btnSaveHtmlInstructions";
-            this.btnSaveHtmlInstructions.Size = new System.Drawing.Size(140, 34);
+            this.btnSaveHtmlInstructions.Size = new System.Drawing.Size(130, 34);
             this.btnSaveHtmlInstructions.TabIndex = 4;
             this.btnSaveHtmlInstructions.Text = "Salva HTML";
             this.btnSaveHtmlInstructions.UseVisualStyleBackColor = true;
@@ -109,9 +146,9 @@ namespace LegoMosaicCreator
             // btnSaveInstructions
             // 
             this.btnSaveInstructions.Enabled = false;
-            this.btnSaveInstructions.Location = new System.Drawing.Point(471, 12);
+            this.btnSaveInstructions.Location = new System.Drawing.Point(460, 12);
             this.btnSaveInstructions.Name = "btnSaveInstructions";
-            this.btnSaveInstructions.Size = new System.Drawing.Size(150, 34);
+            this.btnSaveInstructions.Size = new System.Drawing.Size(134, 34);
             this.btnSaveInstructions.TabIndex = 3;
             this.btnSaveInstructions.Text = "Salva Istruzioni (txt)";
             this.btnSaveInstructions.UseVisualStyleBackColor = true;
@@ -120,9 +157,9 @@ namespace LegoMosaicCreator
             // btnSaveMosaic
             // 
             this.btnSaveMosaic.Enabled = false;
-            this.btnSaveMosaic.Location = new System.Drawing.Point(315, 12);
+            this.btnSaveMosaic.Location = new System.Drawing.Point(320, 12);
             this.btnSaveMosaic.Name = "btnSaveMosaic";
-            this.btnSaveMosaic.Size = new System.Drawing.Size(150, 34);
+            this.btnSaveMosaic.Size = new System.Drawing.Size(134, 34);
             this.btnSaveMosaic.TabIndex = 2;
             this.btnSaveMosaic.Text = "Salva Mosaico";
             this.btnSaveMosaic.UseVisualStyleBackColor = true;
@@ -131,9 +168,9 @@ namespace LegoMosaicCreator
             // btnGenerateMosaic
             // 
             this.btnGenerateMosaic.Enabled = false;
-            this.btnGenerateMosaic.Location = new System.Drawing.Point(159, 12);
+            this.btnGenerateMosaic.Location = new System.Drawing.Point(180, 12);
             this.btnGenerateMosaic.Name = "btnGenerateMosaic";
-            this.btnGenerateMosaic.Size = new System.Drawing.Size(150, 34);
+            this.btnGenerateMosaic.Size = new System.Drawing.Size(134, 34);
             this.btnGenerateMosaic.TabIndex = 1;
             this.btnGenerateMosaic.Text = "Genera Mosaico";
             this.btnGenerateMosaic.UseVisualStyleBackColor = true;
@@ -143,7 +180,7 @@ namespace LegoMosaicCreator
             // 
             this.btnLoadImage.Location = new System.Drawing.Point(12, 12);
             this.btnLoadImage.Name = "btnLoadImage";
-            this.btnLoadImage.Size = new System.Drawing.Size(141, 34);
+            this.btnLoadImage.Size = new System.Drawing.Size(162, 34);
             this.btnLoadImage.TabIndex = 0;
             this.btnLoadImage.Text = "Carica Immagine";
             this.btnLoadImage.UseVisualStyleBackColor = true;
@@ -628,5 +665,8 @@ namespace LegoMosaicCreator
         private System.Windows.Forms.ListView listViewLegend;
         private System.Windows.Forms.ColumnHeader columnHeaderName;
         private System.Windows.Forms.ColumnHeader columnHeaderCount;
+        private System.Windows.Forms.Button btnLoadProject;
+        private System.Windows.Forms.Button btnSaveProject;
+        private System.Windows.Forms.ComboBox cmbLanguage;
     }
 }
