@@ -1,0 +1,201 @@
+# ============================================================
+# .clineignore — Cline Context Exclusions
+# ============================================================
+# Sintassi identica a .gitignore.
+# Cline non indicizza questi percorsi nel contesto della chat.
+# I file restano sul disco e modificabili manualmente.
+# ============================================================
+
+
+# ── Dipendenze e pacchetti ───────────────────────────────────
+node_modules/
+.pnp/
+.pnp.js
+vendor/
+packages/*/node_modules/
+
+# .NET / NuGet
+bin/
+obj/
+*.nupkg
+packages/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Java / Kotlin / Gradle
+.gradle/
+build/
+*.class
+*.jar
+*.war
+
+# Rust
+target/
+
+# Go
+vendor/
+
+
+# ── Output di build ──────────────────────────────────────────
+dist/
+out/
+output/
+.output/
+.next/
+.nuxt/
+.svelte-kit/
+.turbo/
+storybook-static/
+coverage/
+*.min.js
+*.min.css
+*.map
+
+
+# ── Cache e file temporanei ──────────────────────────────────
+.cache/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+.temp/
+tmp/
+temp/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+
+# ── Ambienti e segreti ───────────────────────────────────────
+# IMPORTANTE: .env.example NON è escluso — è utile al contesto
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+*.pem
+*.key
+*.pfx
+*.p12
+secrets/
+.secrets/
+
+
+# ── Lock file (rumore, non logica) ───────────────────────────
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+bun.lockb
+composer.lock
+Gemfile.lock
+poetry.lock
+Cargo.lock
+
+
+# ── Log e diagnostica ────────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+crash.log
+*.dump
+
+
+# ── File binari e media ──────────────────────────────────────
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.ico
+# *.svg  ← decommenta se usi SVG come asset statici (non come componenti React/Vue)
+*.woff
+*.woff2
+*.ttf
+*.eot
+*.otf
+*.mp4
+*.mp3
+*.mov
+*.avi
+*.pdf
+*.zip
+*.tar.gz
+*.rar
+*.7z
+*.exe
+*.dll
+*.so
+*.dylib
+
+
+# ── Database e storage locali ────────────────────────────────
+*.sqlite
+*.sqlite3
+*.db
+*.mdf
+*.ldf
+*.bak
+data/
+.data/
+
+
+# ── Strumenti e IDE ──────────────────────────────────────────
+.idea/
+.vscode/extensions.json
+.vscode/.roamingSettings.json
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.vs/
+
+
+# ── VCS ──────────────────────────────────────────────────────
+.git/
+.hg/
+.svn/
+
+
+# ── Docker e infrastruttura ──────────────────────────────────
+# Dockerfile e docker-compose.yml SONO inclusi (utili al contesto)
+.docker/
+docker-data/
+.terraform/
+*.tfstate
+*.tfstate.backup
+.vagrant/
+
+
+# ── Test artifacts ───────────────────────────────────────────
+# I file sorgente di test (.test.ts, .spec.ts) SONO inclusi
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+cypress/screenshots/
+cypress/videos/
+
+# ── Documentazione generata (non sorgente) ───────────────────
+docs/_build/
+docs/api/generated/
+site/
+_site/
+public/docs/
+
+
+# ── Storybook e fixture pesanti ──────────────────────────────
+.storybook/public/
+**/__fixtures__/snapshots/
+**/__snapshots__/
